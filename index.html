@@ -35,7 +35,7 @@
   #starter {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
       background: #111; z-index: 1500;
-      display: none; /* 默认隐藏，同意后显示 */
+      display: none;
       flex-direction: column; align-items: center; justify-content: center;
   }
   #starter select { padding: 10px; font-size: 16px; margin: 10px 0; border-radius: 5px; }
@@ -228,6 +228,7 @@ function initializeExperiment(startAt) {
     currentIdx = startAt;
     let evtCnt = 0; 
     let fineTuning = false;
+    let isTransitioning = false; // [修复] 防止重复提交跳转
 
     const v = document.getElementById('v');
     const prompt = document.getElementById('prompt');
@@ -240,6 +241,9 @@ function initializeExperiment(startAt) {
     loadNext();
 
     function loadNext(){
+        // [修复] 重置跳转锁
+        isTransitioning = false;
+
         // 检查是否全部完成
         if(currentIdx > TOTAL_VIDEOS){ 
             finishAll(); 
@@ -266,7 +270,7 @@ function initializeExperiment(startAt) {
         prompt.style.display = 'block';
         
         // 重置变量
-        events = []; // 清空上一个视频的事件，避免重复提交
+        events = []; 
         evtCnt = 0;
         counter.textContent = 'Events: 0';
         fineTuning = false;
@@ -297,6 +301,9 @@ function initializeExperiment(startAt) {
     }
 
     function saveDesc(){
+        // [修复] 如果正在跳转中，禁止再次提交
+        if(isTransitioning) return;
+
         const txt = descInput.value.trim();
         if(txt === '') {
             alert('설명을 입력해주세요. (Please enter a description)');
@@ -310,6 +317,9 @@ function initializeExperiment(startAt) {
         
         // 如果视频已经播放结束（且在等待输入描述），则提交数据并跳转
         if(v.ended){
+            // [修复] 立即锁住，防止多次触发
+            isTransitioning = true;
+            
             saveVideoData(currentIdx);
             currentIdx++; 
             setTimeout(() => { loadNext(); }, 300);
@@ -340,9 +350,6 @@ function initializeExperiment(startAt) {
     }
 
     /* ====== 键盘事件监听 ====== */
-    // 移除旧的监听器防止叠加（简单处理：使用命名函数或依赖闭包刷新）
-    // 由于每次 initializeExperiment 都是重新开始流程，这里我们假设页面不会在单次会话中多次调用 initialize
-    
     document.getElementById('okBtn').onclick = saveDesc;
     document.getElementById('cancelBtn').onclick = cancelDescription;
 
