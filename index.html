@@ -1,271 +1,229 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>Event Segmentation Study</title>
+<title>Event Segmentation Study (Korean)</title>
 <style>
-body{margin:0;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
-#videoBox{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
-video {
+  body{margin:0;background:#000;color:#fff;font-family:'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif;overflow:hidden}
+  #videoBox{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+  video {
     width: 96%;
     max-height: 96%;
     pointer-events: none !important;
-    -webkit-user-select: none !important;
-    -moz-user-select: none !important;
-    -ms-user-select: none !important;
     user-select: none !important;
     cursor: default !important;
-}
-#prompt{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px;text-align:center}
-#counter{position:fixed;top:20px;right:20px;font-size:24px}
-#help{position:fixed;bottom:20px;left:20px;font-size:14px;color:#ccc}
-#adjustHint{position:fixed;bottom:60px;left:20px;font-size:14px;color:#ccc;display:none}
-#descBox{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#222;padding:20px 30px;border-radius:8px;display:none;z-index:1000;}
-#descBox input{width:350px;font-size:18px;padding:6px 10px}
-#descBox button{margin-left:10px;padding:6px 12px;font-size:16px}
-#consent{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;z-index:2000;display:flex;align-items:center;justify-content:center;}
-#completion{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;}
+  }
+  #prompt{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px;text-align:center;line-height: 1.5;}
+  #counter{position:fixed;top:20px;right:20px;font-size:24px}
+  #help{position:fixed;bottom:20px;left:20px;font-size:14px;color:#ccc}
+  #adjustHint{position:fixed;bottom:60px;left:20px;font-size:14px;color:#ccc;display:none}
+  
+  #descBox{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#222;padding:20px 30px;border-radius:8px;display:none;z-index:1000;}
+  #descBox input{width:350px;font-size:18px;padding:6px 10px}
+  #descBox button{margin-left:10px;padding:6px 12px;font-size:16px;cursor: pointer;}
+  
+  #consent{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;z-index:2000;display:flex;align-items:center;justify-content:center; overflow-y: auto;}
+  #completion{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;}
+  
+  /* 输入框样式 */
+  .input-group { margin: 20px 0; }
+  .input-group label { display: block; margin-bottom: 8px; font-weight: bold; }
+  .input-group input { padding: 10px; width: 100%; box-sizing: border-box; font-size: 16px; }
 </style>
 </head>
 <body>
-<!-- 同意书页面 -->
+
+<!-- 1. 同意书与姓名输入页面 (韩语) -->
 <div id="consent">
-    <div style="max-width: 800px; margin: 50px auto; padding: 30px; background: #222; border-radius: 10px; border: 1px solid #444;">
-        <h2>Research Study: Event Segmentation in Videos</h2>
-        <p>Please read the following information carefully before proceeding:</p>
-        <ul>
-            <li><strong>Task:</strong> You will watch 10 short video clips (3 minutes each)</li>
-            <li><strong>Your Role:</strong> Mark event boundaries when you feel one meaningful unit ends and another begins</li>
-            <li><strong>Process:</strong> After each marked event, you need provide a brief description of the event</li>
-            <li><strong>Duration:</strong> The study will take approximately 40 minutes to complete</li>
-        </ul>
-        
-        <div style="background:#333;padding:15px;border-radius:5px;margin:20px 0;">
-            <h3 style="margin-top:0;">How to Mark Events:</h3>
-            <ul style="margin-bottom:0;">
-                <li><strong>SPACEBAR</strong> - Mark an event boundary (pause video)</li>
-                <li><strong>SPACEBAR again</strong> - Cancel and resume playback</li>
-                <li><strong>← → ARROWS</strong> - Fine-tune the timing (±1 second)</li>
-                <li><strong>ENTER</strong> - Confirm this event boundary and type description</li>
-                <li><strong>ENTER again</strong> - Submit descriptionn and resume playback</li>
-                <li><strong>ESC</strong> - Cancel event marking</li>
-            </ul>
-        </div>
-        
-        <p>By clicking "I Agree to Participate", you indicate that you understand these instructions and consent to participate in this research study.</p>
-        <button id="agreeBtn" style="padding: 12px 25px; font-size: 18px; background:#4CAF50;border:none;border-radius:5px;cursor:pointer;">I Agree to Participate</button>
+  <div style="max-width: 800px; margin: 50px auto; padding: 30px; background: #222; border-radius: 10px; border: 1px solid #444;">
+    <h2>이벤트 분할 연구 (Event Segmentation Study)</h2>
+    <p>본 실험에 참여하기 전, 아래 내용을 주의 깊게 읽어주세요:</p>
+    <ul>
+      <li><strong>과제:</strong> 동영상을 시청하며 사건의 경계를 구분합니다.</li>
+      <li><strong>역할:</strong> 의미 있는 단위가 끝났다고 생각될 때마다 표시를 하고, 해당 사건에 대한 간단한 설명을 작성합니다.</li>
+      <li><strong>구성:</strong> 1개의 연습 영상 후, 10개의 본 실험 영상(각 3분)이 이어집니다.</li>
+      <li><strong>소요 시간:</strong> 약 40분 소요 예정</li>
+    </ul>
+
+    <div style="background:#333;padding:15px;border-radius:5px;margin:20px 0;">
+      <h3 style="margin-top:0;">조작 방법 (How to Mark Events):</h3>
+      <ul style="margin-bottom:0; line-height: 1.6;">
+        <li><strong>스페이스바 (SPACEBAR)</strong> - 사건 경계 표시 (영상 일시정지)</li>
+        <li><strong>스페이스바 다시 누르기</strong> - 취소 및 영상 재생</li>
+        <li><strong>← → 방향키</strong> - 시간 미세 조정 (±1초)</li>
+        <li><strong>엔터 (ENTER)</strong> - 경계 확정 및 설명 입력창 열기</li>
+        <li><strong>입력 후 엔터</strong> - 설명 제출 및 영상 다시 재생</li>
+        <li><strong>ESC</strong> - 이벤트 취소</li>
+      </ul>
     </div>
+
+    <div class="input-group">
+        <label for="participantName" style="color: #4CAF50;">성함 (Name):</label>
+        <input type="text" id="participantName" placeholder="성함을 입력해주세요 (Enter your name)">
+    </div>
+
+    <p>아래 버튼을 클릭하면 위 내용을 이해했으며 실험 참여에 동의하는 것으로 간주합니다.</p>
+    <button id="agreeBtn" style="padding: 12px 25px; font-size: 18px; background:#4CAF50; color:white; border:none;border-radius:5px;cursor:pointer;">동의 및 시작 (Start)</button>
+  </div>
 </div>
 
-<!-- 实验界面 -->
+<!-- 2. 실험 인터페이스 -->
 <div id="experiment" style="display: none;">
-    <div id="starter">
-        <div style="margin-bottom:10px;font-size:14px;color:#ccc;">If you need to restart or continue:</div>
-        <label style="font-size:14px;">Start from video:
-            <select id="startSelect" style="margin-left:5px;"></select>
-        </label>
-        <div style="margin-top:10px;">
-            <button id="startBtn" style="padding:5px 10px;">Start New Session</button>
-            <button id="continueBtn" style="display:none;padding:5px 10px;margin-left:5px;">Continue</button>
-        </div>
+  <!-- 中断恢复提示 (Hidden primarily) -->
+  <div id="starter" style="display:none;">
+    <div style="margin-bottom:10px;font-size:14px;color:#ccc;">중단된 지점부터 다시 시작하려면:</div>
+    <label style="font-size:14px;">Start from video:
+      <select id="startSelect" style="margin-left:5px;"></select>
+    </label>
+    <div style="margin-top:10px;">
+      <button id="startBtn" style="padding:5px 10px;">Start New Session</button>
+      <button id="continueBtn" style="display:none;padding:5px 10px;margin-left:5px;">Continue</button>
     </div>
+  </div>
 
-    <div id="prompt">Click "Start New Session" above to begin</div>
-    <div id="counter">Events: 0</div>
-    <div id="videoBox">
-        <video id="v" controls style="display:none;"></video>
-    </div>
-    <div id="help">Space = pause/unpause&nbsp;&nbsp; ← → = ±1 s&nbsp;&nbsp; Enter = confirm</div>
-    <div id="adjustHint">Use ← → keys to adjust time (1s steps), then press ENTER to confirm</div>
+  <div id="prompt">로딩 중... (Loading)</div>
+  <div id="counter">Events: 0</div>
+  
+  <div id="videoBox">
+    <video id="v" controls style="display:none;"></video>
+  </div>
 
-    <div id="descBox">
-        <label>Short description for event <span id="evNum"></span>:<br>
-            <input id="descInput" type="text" placeholder="e.g. Main character leaves the room">
-        </label>
-        <div style="margin-top: 10px;">
-            <button id="okBtn">Submit Description</button>
-            <button id="cancelBtn" style="margin-left: 10px; background: #666;">Cancel Event</button>
-        </div>
-        <div style="font-size: 12px; color: #999; margin-top: 5px;">
-            Press ESC to cancel or ENTER to submit
-        </div>
+  <div id="help">Space = 정지/재생&nbsp;&nbsp; ← → = ±1초&nbsp;&nbsp; Enter = 확정</div>
+  <div id="adjustHint">← → 키로 시간을 조정한 후 ENTER를 눌러 확정하세요</div>
+
+  <div id="descBox">
+    <label>사건 <span id="evNum"></span>에 대한 간단한 설명:<br>
+      <input id="descInput" type="text" placeholder="예: 주인공이 방을 나간다">
+    </label>
+    <div style="margin-top: 10px;">
+      <button id="okBtn">제출 (Submit)</button>
+      <button id="cancelBtn" style="margin-left: 10px; background: #666; color:white;">취소 (Cancel)</button>
     </div>
+    <div style="font-size: 12px; color: #999; margin-top: 5px;">
+        ESC: 취소 / ENTER: 제출
+    </div>
+  </div>
 </div>
 
-<!-- 完成页面 -->
+<!-- 3. 완료 페이지 -->
 <div id="completion">
-    <h2>Thank You for Your Participation!</h2>
-    <p style="font-size: 18px; margin: 20px 0;">Your data has been successfully recorded.</p>
-    <p style="font-size: 16px; margin: 10px 0;">Completion Code: <strong style="color: #4CAF50; font-size: 20px;">SEGMENT2024</strong></p>
-    <p style="font-size: 14px; color: #ccc; margin-top: 30px;">You will be redirected back to Prolific shortly...</p>
+  <h2>참여해 주셔서 감사합니다!</h2>
+  <p style="font-size: 18px; margin: 20px 0;">데이터가 성공적으로 저장되었습니다.</p>
+  <p style="font-size: 14px; color: #ccc; margin-top: 30px;">브라우저 창을 닫으셔도 됩니다.</p>
 </div>
 
-<!-- Netlify数据收集表单（隐藏） -->
+<!-- 4. Netlify Form (Invisible) -->
 <form id="netlify-data-form" style="display: none;" netlify netlify-honeypot="bot-field" name="event-segmentation-data">
-    <input type="hidden" name="form-name" value="event-segmentation-data"> 
-    <input type="hidden" name="prolific_pid" id="form-pid">
-    <input type="hidden" name="study_id" id="form-study-id">
-    <input type="hidden" name="session_id" id="form-session-id">
-    <input type="hidden" name="video_index" id="form-video-index">
-    <input type="hidden" name="events" id="form-events">
-    <input type="hidden" name="completion_time" id="form-time">
-    <input type="text" name="bot-field" style="display: none;">
+  <input type="hidden" name="form-name" value="event-segmentation-data"> 
+  <input type="hidden" name="prolific_pid" id="form-pid"> <!-- 这里将存储姓名 -->
+  <input type="hidden" name="study_id" id="form-study-id">
+  <input type="hidden" name="session_id" id="form-session-id">
+  <input type="hidden" name="video_index" id="form-video-index">
+  <input type="hidden" name="events" id="form-events">
+  <input type="hidden" name="completion_time" id="form-time">
+  <input type="text" name="bot-field" style="display: none;">
 </form>
 
 <script>
+// 全局变量
+const TOTAL = 10; // 正式视频数量
+let participantInfo = {};
 
-  // 从URL获取参数（兼容Prolific和非Prolific用户）
-// ====== 替换原来的Prolific部分 ======
-
-function getParticipantParameters() {
-    const urlParams = new URLSearchParams(window.location.search);
-    // 生成有意义的匿名ID：前缀 + 时间戳 + 随机字符串
-    const generateAnonymousId = () => {
-        return `anon_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    };
-    
+// 初始化：获取时间戳ID
+function initParticipantInfo(nameInput) {
+    const timestamp = Date.now();
     return {
-        PROLIFIC_PID: urlParams.get('PROLIFIC_PID') || urlParams.get('participant_id') || generateAnonymousId(),
-        STUDY_ID: urlParams.get('STUDY_ID') || urlParams.get('study_id') || 'direct_link_study',
-        SESSION_ID: urlParams.get('SESSION_ID') || urlParams.get('session_id') || `session_${Date.now()}`
+        // 将用户输入的姓名直接作为 PID 存储
+        PROLIFIC_PID: nameInput, 
+        STUDY_ID: 'korean_exp_v2',
+        SESSION_ID: `sess_${timestamp}`
     };
 }
 
-// 替换原来的prolificInfo
-const participantInfo = getParticipantParameters();
-
-// 在saveVideoData和submitAllDataToNetlify函数中，把所有prolificInfo改为participantInfo
-
-// 重定向回Prolific
-function redirectToProlific() {
-    const completionCode = 'SEGMENT2024';
-    const prolificURL = `https://app.prolific.co/submissions/complete?cc=${completionCode}`;
-    
-    setTimeout(() => {
-        window.location.href = prolificURL;
-    }, 3000);
-}
-
-// 提交单个视频数据到Netlify Forms
+// 提交单个视频数据
 async function saveVideoData(videoIndex) {
+    // 如果是练习阶段(0)，标记为 practice
+    const vIndexStr = (videoIndex === 0) ? "practice" : videoIndex.toString();
+    
     const videoEvents = events.filter(o => o.vid === videoIndex);
-    
-    console.log(`准备保存视频 ${videoIndex} 的数据:`, videoEvents); // 调试日志
-    
-    // 方法1：使用 FormData 直接提交（推荐）
+    console.log(`Saving data for video ${vIndexStr}:`, videoEvents);
+
     const formData = new FormData();
     formData.append('form-name', 'event-segmentation-data');
     formData.append('prolific_pid', participantInfo.PROLIFIC_PID);
     formData.append('study_id', participantInfo.STUDY_ID);
     formData.append('session_id', participantInfo.SESSION_ID);
-    formData.append('video_index', videoIndex.toString());
+    formData.append('video_index', vIndexStr);
     formData.append('events', JSON.stringify(videoEvents));
     formData.append('completion_time', new Date().toISOString());
-    formData.append('bot-field', ''); // honeypot字段
+    formData.append('bot-field', '');
 
     try {
-        const response = await fetch('/', {
-            method: 'POST',
-            body: formData
-        });
-        
-        console.log(`视频 ${videoIndex} 数据提交响应:`, response.status); // 调试日志
-        if (response.ok) {
-            console.log(`✅ 视频 ${videoIndex} 数据成功提交到 Netlify Forms`);
-        } else {
-            console.log(`❌ 视频 ${videoIndex} 数据提交失败:`, response.status);
-        }
+        await fetch('/', { method: 'POST', body: formData });
+        console.log(`✅ Video ${vIndexStr} data submitted.`);
     } catch (error) {
-        console.error(`❌ 视频 ${videoIndex} 数据提交错误:`, error);
+        console.error(`❌ Video ${vIndexStr} submission error:`, error);
     }
 }
 
-// 提交所有数据到Netlify Forms（实验结束时）
+// 提交所有数据
 async function submitAllDataToNetlify() {
     const dataToSend = {
         prolific_pid: participantInfo.PROLIFIC_PID,
         study_id: participantInfo.STUDY_ID,
         session_id: participantInfo.SESSION_ID, 
         all_events: JSON.stringify(events),
-        completion_time: new Date().toISOString(),
-        status: 'completed'
+        completion_time: new Date().toISOString()
     };
 
-    // 填充隐藏表单
     document.getElementById('form-pid').value = dataToSend.prolific_pid;
     document.getElementById('form-study-id').value = dataToSend.study_id;
     document.getElementById('form-session-id').value = dataToSend.session_id;
-    document.getElementById('form-video-index').value = 'all';
+    document.getElementById('form-video-index').value = 'all_completed';
     document.getElementById('form-events').value = dataToSend.all_events;
     document.getElementById('form-time').value = dataToSend.completion_time;
 
     try {
         const form = document.getElementById('netlify-data-form');
         const formData = new FormData(form);
-        
-        await fetch('/', {
-            method: 'POST',
-            body: formData
-        });
-        console.log('All data successfully submitted to Netlify Forms');
+        await fetch('/', { method: 'POST', body: formData });
+        console.log('Final data submitted.');
     } catch (error) {
-        console.log('Final data submission completed');
+        console.log('Final submission error (or offline).');
     }
 }
 
-// ====== 实验主要逻辑 ======
-const TOTAL = 10;
-const FRAME_DUR = 1.0;
-const STORAGE_KEY = 'seeg_lastVideo';
-let events = []; // 移到全局作用域
+// ====== 逻辑控制 ======
+const STORAGE_KEY = 'seeg_lastVideo_kor';
+let events = [];
 
-// 显示同意书
-document.getElementById('consent').style.display = 'flex';
+// 监听开始按钮
 document.getElementById('agreeBtn').addEventListener('click', function() {
+    const nameVal = document.getElementById('participantName').value.trim();
+    if(!nameVal) {
+        alert("시작하기 전에 성함을 입력해주세요.\n(Please enter your name to start.)");
+        return;
+    }
+    
+    // 初始化被试信息
+    participantInfo = initParticipantInfo(nameVal);
+    
     document.getElementById('consent').style.display = 'none';
     document.getElementById('experiment').style.display = 'block';
-    initializeExperiment();
+    
+    // 从练习阶段 (0) 开始
+    initializeExperiment(0); 
 });
 
-function initializeExperiment() {
-    // 记录实验开始
-    console.log('Experiment started for participant:', participantInfo.PROLIFIC_PID);
+function initializeExperiment(startAt) {
+    console.log('Experiment started for:', participantInfo.PROLIFIC_PID);
+    
+    // 变量初始化
+    // idx: 0=Practice, 1-10=Main
+    let idx = startAt; 
+    let evtCnt = 0; 
+    let fineTuning = false;
 
-    /* ====== 序号选择器 + 按钮初始化 ====== */
-    const startSelect = document.getElementById('startSelect');
-    const startBtn = document.getElementById('startBtn');
-    const continueBtn = document.getElementById('continueBtn');
-
-    // 生成 1-10 选项
-    for(let i = 1; i <= TOTAL; i++){
-        const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = i;
-        startSelect.appendChild(opt);
-    }
-
-    // 初始值：URL 参数 > 存储 > 1
-    const urlParams = new URLSearchParams(location.search);
-    let startIdx = parseInt(urlParams.get('start')) || 0;
-    if(!startIdx || startIdx < 1 || startIdx > TOTAL) startIdx = parseInt(localStorage.getItem(STORAGE_KEY)) || 1;
-    startSelect.value = startIdx;
-
-    // 按钮事件
-    startBtn.addEventListener('click', () => {
-        startExperiment(parseInt(startSelect.value));
-    });
-
-    continueBtn.addEventListener('click', () => {
-        startExperiment(parseInt(localStorage.getItem(STORAGE_KEY)) || 1);
-    });
-
-    // 有断点且非 URL 指定 → 显示「继续」按钮
-    if(!urlParams.has('start') && localStorage.getItem(STORAGE_KEY)){
-        continueBtn.style.display = 'inline';
-    }
-
-    /* ====== 主要变量和函数 ====== */
-    let idx = startIdx, evtCnt = 0, fineTuning = false;
     const v = document.getElementById('v');
     const prompt = document.getElementById('prompt');
     const counter = document.getElementById('counter');
@@ -274,31 +232,36 @@ function initializeExperiment() {
     const evNumSpan = document.getElementById('evNum');
     const adjustHint = document.getElementById('adjustHint');
 
-    // 统一的开始函数
-    function startExperiment(startIndex) {
-        idx = startIndex;
-        events = [];
-        localStorage.setItem(STORAGE_KEY, idx);
-        document.getElementById('starter').style.display = 'none';
-        loadNext();
-    }
-
-    function saveProgress(n){ 
-        localStorage.setItem(STORAGE_KEY, n); 
-    }
+    // 开始加载
+    loadNext();
 
     function loadNext(){
+        // 如果全部做完
         if(idx > TOTAL){ 
             finishAll(); 
             return;
         }
+
+        // 设置视频源
+        if (idx === 0) {
+            // 练习阶段
+            v.src = 'practice.mp4';
+            prompt.innerHTML = `<span style="color:#4CAF50; font-weight:bold;">[연습 단계 Practice]</span><br><br>연습용 동영상입니다.<br>준비가 되면 아무 키나 눌러 시작하세요.`;
+        } else {
+            // 正式阶段
+            v.src = `v${idx}.mp4`;
+            // 如果刚做完练习进入v1，提示语稍有不同，这里简化统一
+            if (idx === 1) {
+                prompt.innerHTML = `<span style="color:#FF9800; font-weight:bold;">[본 실험 시작 Main Experiment]</span><br><br>지금부터 본 실험(총 10개)이 시작됩니다.<br>첫 번째 동영상을 시작하려면 아무 키나 누르세요.`;
+            } else {
+                prompt.innerHTML = `동영상 ${idx} / ${TOTAL}<br>시작하려면 아무 키나 누르세요.`;
+            }
+        }
         
-        saveProgress(idx);
-        v.src = `v${idx}.mp4`;
         v.style.display = 'none';
-       
-        prompt.textContent = `Press any key to start video ${idx} / ${TOTAL}`;
         prompt.style.display = 'block';
+        
+        // 重置计数
         evtCnt = 0;
         counter.textContent = 'Events: 0';
         fineTuning = false;
@@ -330,91 +293,57 @@ function initializeExperiment() {
 
     function saveDesc(){
         const txt = descInput.value.trim();
-        // 非空检查
         if(txt === '') {
-            alert('Please enter a description for this event.');
+            alert('설명을 입력해주세요. (Please enter a description)');
             descInput.focus();
             return;
         }
-
         const lastIdx = events.findIndex(o => o.vid === idx && o.ev === evtCnt);
         if(lastIdx > -1) events[lastIdx].desc = txt;
+        
         descBox.style.display = 'none';
         
+        // 检查视频是否已结束 (由 'ended' 事件触发的保存)
         if(v.ended){
-            // === 关键修改：每个视频结束时立即保存数据 ===
             saveVideoData(idx); // 保存当前视频数据
-            
-            idx++;
-            
-            if(idx <= TOTAL){
-                setTimeout(() => {
-                    loadNext();
-                }, 300);
-            } else {
-                finishAll();
-            }
+            idx++; 
+            // 延迟一点加载下一个
+            setTimeout(() => {
+                loadNext();
+            }, 300);
         } else {
             v.play();
         }
     }
 
-    function finishAll(){
-      // 提交所有数据到Netlify
-      submitAllDataToNetlify();
-      
-      // 显示完成页面
-      document.getElementById('experiment').style.display = 'none';
-      document.getElementById('completion').style.display = 'flex';
-      localStorage.removeItem(STORAGE_KEY);
-      
-      // 只有Prolific用户才重定向
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.has('PROLIFIC_PID')) {
-          redirectToProlific();
-      } else {
-          // 非Prolific用户显示感谢信息
-          document.querySelector('#completion p:last-child').textContent = 'Thank you for completing the study! Your data has been recorded.';
-      }
-    }
-
-    // 添加取消函数
     function cancelDescription() {
         descBox.style.display = 'none';
-        
-        // 完全移除刚才添加的未描述事件
         const lastEventIndex = events.findIndex(o => o.vid === idx && o.ev === evtCnt);
         if(lastEventIndex > -1) {
             events.splice(lastEventIndex, 1);
             evtCnt--;
             counter.textContent = 'Events: ' + evtCnt;
         }
-        
-        // 显示提示，等待用户按键继续
-        prompt.textContent = 'Event cancelled. Press any key to continue video...';
+        prompt.innerHTML = '이벤트가 취소되었습니다.<br>계속하려면 아무 키나 누르세요.';
         prompt.style.display = 'block';
         v.style.display = 'none';
     }
 
-    /* ====== 事件监听器 ====== */
-    document.getElementById('okBtn').addEventListener('click', function() {
-        if(descInput.value.trim() === '') {
-            alert('Please enter a description before submitting.');
-            return;
-        }
-        saveDesc();
-    });
+    function finishAll(){
+        submitAllDataToNetlify();
+        document.getElementById('experiment').style.display = 'none';
+        document.getElementById('completion').style.display = 'flex';
+    }
 
+    /* ====== 事件监听 ====== */
+    document.getElementById('okBtn').addEventListener('click', saveDesc);
     document.getElementById('cancelBtn').addEventListener('click', cancelDescription);
 
     document.addEventListener('keydown', (e) => {
+        // 输入框激活时的逻辑
         if(document.activeElement.id === 'descInput') {
             if(e.code === 'Enter'){
                 e.preventDefault();
-                if(descInput.value.trim() === '') {
-                    alert('Please enter a description before submitting.');
-                    return;
-                }
                 saveDesc();
             }
             if(e.code === 'Escape') {
@@ -423,47 +352,47 @@ function initializeExperiment() {
             }
             return;
         }
-        
-        // 处理取消后的继续播放
-        if(v.style.display === 'none' && prompt.style.display !== 'none' && 
-           prompt.textContent.includes('cancelled')) {
-            prompt.style.display = 'none';
-            v.style.display = 'block';
-            v.play();
-            return;
-        }
-        
-        if(e.code === 'Space' && v.style.display !== 'none'){
-            e.preventDefault();
-            pauseAndFineTune();
-            return;
-        }
-        
-        if(fineTuning && v.paused && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')){
-            e.preventDefault();
-            const step = e.code === 'ArrowLeft' ? -1 : 1;
-            v.currentTime = Math.max(0, v.currentTime + step);
-            return;
-        }
-        
-        if(fineTuning && v.paused && e.code === 'Enter'){
-            e.preventDefault();
-            confirmEnd();
-            return;
-        }
-        
+
+        // 提示信息显示时，按任意键继续
         if(v.style.display === 'none' && prompt.style.display !== 'none' && e.target.tagName !== 'INPUT'){
             prompt.style.display = 'none';
             v.style.display = 'block';
             v.play();
+            return;
+        }
+
+        // 视频播放时的按键
+        if(v.style.display !== 'none'){
+            if(e.code === 'Space'){
+                e.preventDefault();
+                pauseAndFineTune();
+                return;
+            }
+            if(fineTuning && v.paused){
+                if(e.code === 'ArrowLeft' || e.code === 'ArrowRight'){
+                    e.preventDefault();
+                    const step = e.code === 'ArrowLeft' ? -1 : 1;
+                    v.currentTime = Math.max(0, v.currentTime + step);
+                    return;
+                }
+                if(e.code === 'Enter'){
+                    e.preventDefault();
+                    confirmEnd();
+                    return;
+                }
+            }
         }
     });
 
+    // 视频结束监听
     v.addEventListener('ended', () => {
-        if(v.currentTime < 1) return;
-        events.push({vid: idx, ev: evtCnt + 1, time: 180.00, desc: '[auto-end]'});
+        // 自动添加一个结束点
+        // 使用 v.duration 自动获取当前视频总时长（适配60s练习或180s正式）
+        const finalTime = v.duration; 
+        events.push({vid: idx, ev: evtCnt + 1, time: finalTime, desc: '[auto-end]'});
         evtCnt++;
         counter.textContent = 'Events: ' + evtCnt;
+        
         descInput.value = '';
         evNumSpan.textContent = evtCnt;
         descBox.style.display = 'block';
@@ -473,4 +402,3 @@ function initializeExperiment() {
 </script>
 </body>
 </html>
-
