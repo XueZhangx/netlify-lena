@@ -14,24 +14,24 @@
     cursor: default !important;
   }
   
-  /* 提示与计数器 */
+  /* Prompt & Counter */
   #prompt{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px;text-align:center;line-height: 1.5; display:none;}
   #counter{position:fixed;top:20px;right:20px;font-size:24px}
   #help{position:fixed;bottom:20px;left:20px;font-size:14px;color:#ccc}
   #adjustHint{position:fixed;bottom:60px;left:20px;font-size:14px;color:#ccc;display:none}
   
-  /* 描述输入框 */
+  /* Description Box */
   #descBox{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#222;padding:20px 30px;border-radius:8px;display:none;z-index:1000;}
   #descBox input{width:350px;font-size:18px;padding:6px 10px}
   #descBox button{margin-left:10px;padding:6px 12px;font-size:16px;cursor: pointer;}
   
-  /* 全屏遮罩：同意书 */
+  /* Consent Overlay */
   #consent{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;z-index:2000;display:flex;align-items:center;justify-content:center; overflow-y: auto;}
   
-  /* 全屏遮罩：完成页 */
+  /* Completion Overlay */
   #completion{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;}
   
-  /* 选择开始界面 (Starter) */
+  /* Starter Menu */
   #starter {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
       background: #111; z-index: 1500;
@@ -41,15 +41,18 @@
   #starter select { padding: 10px; font-size: 16px; margin: 10px 0; border-radius: 5px; }
   #starter button { padding: 10px 20px; font-size: 18px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer; }
 
-  /* 输入框通用样式 */
   .input-group { margin: 20px 0; }
   .input-group label { display: block; margin-bottom: 8px; font-weight: bold; }
   .input-group input { padding: 10px; width: 100%; box-sizing: border-box; font-size: 16px; }
+  
+  /* Countdown Styles */
+  .wait-warning { color: #FF9800; font-size: 20px; margin-bottom: 20px; font-weight: bold;}
+  .success-msg { color: #4CAF50; font-size: 20px; margin-bottom: 20px; display: none; }
 </style>
 </head>
 <body>
 
-<!-- 1. 同意书与姓名输入页面 -->
+<!-- 1. Consent Form (Korean) -->
 <div id="consent">
   <div style="max-width: 800px; margin: 50px auto; padding: 30px; background: #222; border-radius: 10px; border: 1px solid #444;">
     <h2>이벤트 분할 연구 (Event Segmentation Study)</h2>
@@ -63,10 +66,10 @@
     <div style="background:#333;padding:15px;border-radius:5px;margin:20px 0;">
       <h3 style="margin-top:0;">조작 방법 (How to Mark Events):</h3>
       <ul style="margin-bottom:0; line-height: 1.6;">
-        <li><strong>스페이스바 (SPACEBAR)</strong> - 사건 경계 표시 (일시정지)</li>
+        <li><strong>스페이스바 (SPACEBAR)</strong> - 정지/경계 표시 (다시 누르면 계속 재생됩니다)</li>
         <li><strong>← → 방향키</strong> - 시간 미세 조정 (±1초)</li>
-        <li><strong>엔터 (ENTER)</strong> - 확정 및 설명 입력</li>
-        <li><strong>ESC</strong> - 취소</li>
+        <li><strong>엔터 (ENTER)</strong> - 시간 확정; <strong>설명 입력 후 엔터를 눌러 제출</strong></li>
+        <li><strong>ESC</strong> - 표시 취소 또는 입력 취소</li>
       </ul>
     </div>
 
@@ -80,7 +83,7 @@
   </div>
 </div>
 
-<!-- 2. 章节选择界面 (Starter) -->
+<!-- 2. Starter Menu (Korean) -->
 <div id="starter">
     <h2>시작 구간 선택 (Select Start Point)</h2>
     <p style="color:#ccc;">새로고침을 하셨거나 중단된 경우, 아래에서 시작할 영상을 선택하세요.</p>
@@ -92,18 +95,15 @@
     <button id="realStartBtn">실험 시작 (Start Experiment)</button>
 </div>
 
-<!-- 3. 实验主界面 -->
+<!-- 3. Experiment Interface (Korean) -->
 <div id="experiment" style="display: none;">
   <div id="prompt">로딩 중... (Loading)</div>
   <div id="counter">Events: 0</div>
-  
   <div id="videoBox">
     <video id="v" controls style="display:none;"></video>
   </div>
-
-  <div id="help">Space = 정지/재생&nbsp;&nbsp; ← → = ±1초&nbsp;&nbsp; Enter = 확정</div>
-  <div id="adjustHint">← → 키로 시간을 조정한 후 ENTER를 눌러 확정하세요</div>
-
+  <div id="help">Space=정지/재생&nbsp;&nbsp; Enter=확정/제출&nbsp;&nbsp; ESC=취소</div>
+  <div id="adjustHint">← → 조정 (Space=재생) (Enter=확정)</div>
   <div id="descBox">
     <label>사건 <span id="evNum"></span>에 대한 간단한 설명:<br>
       <input id="descInput" type="text" placeholder="예: 주인공이 방을 나간다">
@@ -113,41 +113,45 @@
       <button id="cancelBtn" style="margin-left: 10px; background: #666; color:white;">취소 (Cancel)</button>
     </div>
     <div style="font-size: 12px; color: #999; margin-top: 5px;">
-        ESC: 취소 / ENTER: 제출
+        엔터(Enter)를 눌러 제출 / ESC를 눌러 취소
     </div>
   </div>
 </div>
 
-<!-- 4. 완료 페이지 -->
+<!-- 4. Completion Screen (Korean) -->
 <div id="completion">
   <h2>참여해 주셔서 감사합니다!</h2>
-  <p style="font-size: 18px; margin: 20px 0;">데이터가 성공적으로 저장되었습니다.</p>
-  <p style="font-size: 14px; color: #ccc; margin-top: 30px;">브라우저 창을 닫으셔도 됩니다.</p>
+  <div id="waitMsg" class="wait-warning">
+      데이터 동기화 중입니다. 창을 닫지 말고 잠시만 기다려주세요... <span id="countdown" style="font-size: 24px; color: white;">5</span>
+  </div>
+  <div id="finalMsg" class="success-msg">
+      ✅ 데이터가 성공적으로 저장되었습니다. 이제 창을 닫으셔도 됩니다.
+  </div>
 </div>
 
-<!-- Netlify Form -->
+<!-- Netlify Form (HIDDEN) - Korean Version -->
 <form id="netlify-data-form" style="display: none;" netlify netlify-honeypot="bot-field" name="event-segmentation-data">
   <input type="hidden" name="form-name" value="event-segmentation-data"> 
-  <input type="hidden" name="prolific_pid" id="form-pid">
-  <input type="hidden" name="study_id" id="form-study-id">
-  <input type="hidden" name="session_id" id="form-session-id">
-  <input type="hidden" name="video_index" id="form-video-index">
-  <input type="hidden" name="events" id="form-events">
-  <input type="hidden" name="completion_time" id="form-time">
+  <input type="hidden" name="prolific_pid">
+  <input type="hidden" name="study_id">
+  <input type="hidden" name="session_id">
+  <input type="hidden" name="video_index">
+  <input type="hidden" name="events">
+  <input type="hidden" name="completion_time">
   <input type="text" name="bot-field" style="display: none;">
 </form>
 
 <script>
-// ====== 全局配置 ======
+// ====== Configuration ======
 const TOTAL_VIDEOS = 10; 
-const STORAGE_KEY_PROGRESS = 'seeg_kor_progress_idx';
-const STORAGE_KEY_NAME = 'seeg_kor_participant_name';
+const STORAGE_KEY_PROGRESS = 'seeg_kor_v6_progress';
+const STORAGE_KEY_NAME = 'seeg_kor_v6_name';
+const STORAGE_KEY_ALL_DATA = 'seeg_kor_v6_alldata'; // HDD Backup Key
 
-let participantInfo = {};
-let events = [];
-let currentIdx = 0; // 0=Practice, 1-10=Main
+let currentIdx = 0; 
+let currentEvents = []; 
 
-// 页面加载时，尝试自动填充姓名
+// Auto-fill name on load
 window.addEventListener('DOMContentLoaded', () => {
     const savedName = localStorage.getItem(STORAGE_KEY_NAME);
     if(savedName) {
@@ -155,80 +159,56 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// ====== 1. 同意书逻辑 ======
+function getParticipantID() {
+    let name = document.getElementById('participantName').value.trim();
+    if(!name) name = localStorage.getItem(STORAGE_KEY_NAME) || "Unknown_User";
+    return name;
+}
+
+// ====== 1. Consent Logic ======
 document.getElementById('agreeBtn').addEventListener('click', function() {
     const nameVal = document.getElementById('participantName').value.trim();
-    if(!nameVal) {
-        alert("시작하기 전에 성함을 입력해주세요.\n(Please enter your name to start.)");
-        return;
-    }
+    if(!nameVal) { alert("시작하기 전에 성함을 입력해주세요."); return; }
     
-    // 保存姓名到本地，防止刷新丢失
     localStorage.setItem(STORAGE_KEY_NAME, nameVal);
-    
-    // 初始化被试信息
-    const timestamp = Date.now();
-    participantInfo = {
-        PROLIFIC_PID: nameVal, 
-        STUDY_ID: 'korean_exp_v2',
-        SESSION_ID: `sess_${timestamp}`
-    };
-    
-    // 隐藏同意书，显示选择界面
     document.getElementById('consent').style.display = 'none';
     showStarterMenu();
 });
 
-// ====== 2. 选择开始界面逻辑 ======
+// ====== 2. Menu Logic ======
 function showStarterMenu() {
     const starter = document.getElementById('starter');
     const select = document.getElementById('startSelect');
-    
-    // 清空旧选项
     select.innerHTML = '';
     
-    // 添加选项 0 (练习)
     const opt0 = document.createElement('option');
-    opt0.value = 0;
-    opt0.textContent = "0. 연습 (Practice)";
+    opt0.value = 0; opt0.textContent = "0. 연습 (Practice)";
     select.appendChild(opt0);
     
-    // 添加选项 1-10
     for(let i=1; i<=TOTAL_VIDEOS; i++){
         const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = `${i}. 영상 (Video ${i})`;
+        opt.value = i; opt.textContent = `${i}. 영상 (Video ${i})`;
         select.appendChild(opt);
     }
     
-    // 自动选择上次的进度
     const savedIdx = localStorage.getItem(STORAGE_KEY_PROGRESS);
-    if(savedIdx !== null) {
-        select.value = savedIdx;
-    }
+    if(savedIdx !== null) select.value = savedIdx;
     
     starter.style.display = 'flex';
 }
 
 document.getElementById('realStartBtn').addEventListener('click', function() {
-    const select = document.getElementById('startSelect');
-    const selectedVal = parseInt(select.value);
-    
     document.getElementById('starter').style.display = 'none';
     document.getElementById('experiment').style.display = 'block';
-    
-    // 正式开始实验流程
-    initializeExperiment(selectedVal);
+    initializeExperiment(parseInt(document.getElementById('startSelect').value));
 });
 
-// ====== 3. 实验核心逻辑 ======
+// ====== 3. Experiment Logic ======
 function initializeExperiment(startAt) {
-    console.log(`Experiment starting at index: ${startAt}`);
-    
     currentIdx = startAt;
     let evtCnt = 0; 
     let fineTuning = false;
-    let isTransitioning = false; // [修复] 防止重复提交跳转
+    let isTransitioning = false; 
 
     const v = document.getElementById('v');
     const prompt = document.getElementById('prompt');
@@ -241,36 +221,23 @@ function initializeExperiment(startAt) {
     loadNext();
 
     function loadNext(){
-        // [修复] 重置跳转锁
         isTransitioning = false;
+        if(currentIdx > TOTAL_VIDEOS){ finishAll(); return; }
 
-        // 检查是否全部完成
-        if(currentIdx > TOTAL_VIDEOS){ 
-            finishAll(); 
-            return;
-        }
-
-        // 保存进度到本地
         localStorage.setItem(STORAGE_KEY_PROGRESS, currentIdx);
 
-        // 设置视频源
         if (currentIdx === 0) {
             v.src = 'practice.mp4';
             prompt.innerHTML = `<span style="color:#4CAF50; font-weight:bold;">[연습 단계 Practice]</span><br><br>연습용 동영상입니다.<br>준비가 되면 아무 키나 눌러 시작하세요.`;
         } else {
             v.src = `v${currentIdx}.mp4`;
-            if (currentIdx === 1) {
-                prompt.innerHTML = `<span style="color:#FF9800; font-weight:bold;">[본 실험 시작 Main Experiment]</span><br><br>지금부터 본 실험(총 10개)이 시작됩니다.<br>첫 번째 동영상을 시작하려면 아무 키나 누르세요.`;
-            } else {
-                prompt.innerHTML = `동영상 ${currentIdx} / ${TOTAL_VIDEOS}<br>시작하려면 아무 키나 누르세요.`;
-            }
+            prompt.innerHTML = `동영상 ${currentIdx} / ${TOTAL_VIDEOS}<br>시작하려면 아무 키나 누르세요.`;
         }
         
         v.style.display = 'none';
         prompt.style.display = 'block';
         
-        // 重置变量
-        events = []; 
+        currentEvents = []; 
         evtCnt = 0;
         counter.textContent = 'Events: 0';
         fineTuning = false;
@@ -291,7 +258,7 @@ function initializeExperiment(startAt) {
     function confirmEnd(){
         fineTuning = false;
         adjustHint.style.display = 'none';
-        events.push({vid: currentIdx, ev: evtCnt + 1, time: v.currentTime, desc: ''});
+        currentEvents.push({vid: currentIdx, ev: evtCnt + 1, time: v.currentTime, desc: ''});
         evtCnt++;
         counter.textContent = 'Events: ' + evtCnt;
         descInput.value = '';
@@ -300,29 +267,31 @@ function initializeExperiment(startAt) {
         descInput.focus();
     }
 
-    function saveDesc(){
-        // [修复] 如果正在跳转中，禁止再次提交
+    // [Async] Save Description
+    async function saveDesc(){
         if(isTransitioning) return;
-
         const txt = descInput.value.trim();
-        if(txt === '') {
-            alert('설명을 입력해주세요. (Please enter a description)');
-            descInput.focus();
-            return;
-        }
-        const lastIdx = events.findIndex(o => o.vid === currentIdx && o.ev === evtCnt);
-        if(lastIdx > -1) events[lastIdx].desc = txt;
+        if(txt === '') { alert('설명을 입력해주세요.'); descInput.focus(); return; }
+        
+        const lastIdx = currentEvents.findIndex(o => o.vid === currentIdx && o.ev === evtCnt);
+        if(lastIdx > -1) currentEvents[lastIdx].desc = txt;
         
         descBox.style.display = 'none';
         
-        // 如果视频已经播放结束（且在等待输入描述），则提交数据并跳转
         if(v.ended){
-            // [修复] 立即锁住，防止多次触发
             isTransitioning = true;
             
-            saveVideoData(currentIdx);
+            // 1. Show upload status (Korean)
+            prompt.innerHTML = `<span style="color: #FF9800;">데이터 저장 중입니다...</span><br>잠시만 기다려주세요 (Don't close).`;
+            prompt.style.display = 'block';
+            v.style.display = 'none';
+
+            // 2. Wait for upload
+            await saveAndUploadCurrentVideo(currentIdx, currentEvents);
+            
+            // 3. Next
             currentIdx++; 
-            setTimeout(() => { loadNext(); }, 300);
+            loadNext(); 
         } else {
             v.play();
         }
@@ -330,109 +299,133 @@ function initializeExperiment(startAt) {
 
     function cancelDescription() {
         descBox.style.display = 'none';
-        const lastEventIndex = events.findIndex(o => o.vid === currentIdx && o.ev === evtCnt);
+        const lastEventIndex = currentEvents.findIndex(o => o.vid === currentIdx && o.ev === evtCnt);
         if(lastEventIndex > -1) {
-            events.splice(lastEventIndex, 1);
+            currentEvents.splice(lastEventIndex, 1);
             evtCnt--;
             counter.textContent = 'Events: ' + evtCnt;
         }
-        prompt.innerHTML = '이벤트가 취소되었습니다.<br>계속하려면 아무 키나 누르세요.';
+        prompt.innerHTML = '취소되었습니다.<br>계속하려면 아무 키나 누르세요.';
         prompt.style.display = 'block';
         v.style.display = 'none';
     }
 
-    function finishAll(){
-        submitAllDataToNetlify();
+    async function finishAll(){
         document.getElementById('experiment').style.display = 'none';
         document.getElementById('completion').style.display = 'flex';
-        // 实验结束，清除进度
+        
+        // Final Upload
+        await uploadFinalSummary();
+
         localStorage.removeItem(STORAGE_KEY_PROGRESS);
+
+        let timeLeft = 5;
+        const timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('countdown').textContent = timeLeft;
+            if(timeLeft <= 0) {
+                clearInterval(timer);
+                document.getElementById('waitMsg').style.display = 'none';
+                document.getElementById('finalMsg').style.display = 'block';
+            }
+        }, 1000);
     }
 
-    /* ====== 键盘事件监听 ====== */
+    /* Key Listener */
     document.getElementById('okBtn').onclick = saveDesc;
     document.getElementById('cancelBtn').onclick = cancelDescription;
-
     document.onkeydown = (e) => {
-        // 如果不在实验界面，不处理按键
         if(document.getElementById('experiment').style.display === 'none') return;
-
-        // 输入框逻辑
         if(document.activeElement.id === 'descInput') {
             if(e.code === 'Enter'){ e.preventDefault(); saveDesc(); }
             if(e.code === 'Escape') { e.preventDefault(); cancelDescription(); }
             return;
         }
-
-        // 提示界面逻辑
         if(v.style.display === 'none' && prompt.style.display !== 'none' && e.target.tagName !== 'INPUT'){
-            prompt.style.display = 'none';
-            v.style.display = 'block';
-            v.play();
-            return;
+            if(isTransitioning) return; // Block cancel during upload
+            prompt.style.display = 'none'; v.style.display = 'block'; v.play(); return;
         }
-
-        // 视频播放逻辑
         if(v.style.display !== 'none'){
             if(e.code === 'Space'){ e.preventDefault(); pauseAndFineTune(); return; }
             if(fineTuning && v.paused){
                 if(e.code === 'ArrowLeft' || e.code === 'ArrowRight'){
                     e.preventDefault();
-                    const step = e.code === 'ArrowLeft' ? -1 : 1;
-                    v.currentTime = Math.max(0, v.currentTime + step);
+                    v.currentTime = Math.max(0, v.currentTime + (e.code==='ArrowLeft'?-1:1));
                     return;
                 }
                 if(e.code === 'Enter'){ e.preventDefault(); confirmEnd(); return; }
             }
         }
     };
-
-    // 视频结束事件
     v.onended = () => {
         const finalTime = v.duration; 
-        events.push({vid: currentIdx, ev: evtCnt + 1, time: finalTime, desc: '[auto-end]'});
+        currentEvents.push({vid: currentIdx, ev: evtCnt + 1, time: finalTime, desc: '[auto-end]'});
         evtCnt++;
         counter.textContent = 'Events: ' + evtCnt;
-        
-        descInput.value = '';
-        evNumSpan.textContent = evtCnt;
-        descBox.style.display = 'block';
-        descInput.focus();
+        descInput.value = ''; evNumSpan.textContent = evtCnt;
+        descBox.style.display = 'block'; descInput.focus();
     };
 }
 
-// ====== 4. 数据提交逻辑 ======
-async function saveVideoData(videoIndex) {
-    const vIndexStr = (videoIndex === 0) ? "practice" : videoIndex.toString();
-    const videoEvents = events.filter(o => o.vid === videoIndex);
+// ====== 4. Upload Core ======
+
+function getGlobalData() {
+    try {
+        const stored = localStorage.getItem(STORAGE_KEY_ALL_DATA);
+        return stored ? JSON.parse(stored) : [];
+    } catch (e) { return []; }
+}
+
+function appendToDisk(newEvents) {
+    let all = getGlobalData();
+    all = all.concat(newEvents);
+    localStorage.setItem(STORAGE_KEY_ALL_DATA, JSON.stringify(all));
+}
+
+async function saveAndUploadCurrentVideo(idx, events) {
+    const vStr = (idx === 0) ? "practice" : idx.toString();
     
+    appendToDisk(events);
+    
+    const pid = getParticipantID();
     const formData = new FormData();
-    formData.append('form-name', 'event-segmentation-data');
-    formData.append('prolific_pid', participantInfo.PROLIFIC_PID);
-    formData.append('study_id', participantInfo.STUDY_ID);
-    formData.append('session_id', participantInfo.SESSION_ID);
-    formData.append('video_index', vIndexStr);
-    formData.append('events', JSON.stringify(videoEvents));
+    formData.append('form-name', 'event-segmentation-data'); // Korean Form Name
+    formData.append('prolific_pid', pid);
+    formData.append('study_id', 'korean_exp_v1');
+    formData.append('session_id', 'sess_' + pid);
+    formData.append('video_index', vStr); 
+    formData.append('events', JSON.stringify(events));
     formData.append('completion_time', new Date().toISOString());
     formData.append('bot-field', '');
 
     try {
         await fetch('/', { method: 'POST', body: formData });
-        console.log(`✅ Video ${vIndexStr} saved.`);
-    } catch (error) {
-        console.error(`❌ Error saving video ${vIndexStr}:`, error);
+        console.log(`✅ Uploaded video ${vStr}`);
+    } catch (e) {
+        console.error(`❌ Upload failed for ${vStr}`);
     }
 }
 
-async function submitAllDataToNetlify() {
-    const formData = new FormData(document.getElementById('netlify-data-form'));
-    // 填充最后的状态
-    document.getElementById('form-pid').value = participantInfo.PROLIFIC_PID;
-    document.getElementById('form-video-index').value = 'all_completed';
-    
+async function uploadFinalSummary() {
+    const allData = getGlobalData(); 
+    const pid = getParticipantID();
+
+    const formData = new FormData();
+    formData.append('form-name', 'event-segmentation-data');
+    formData.append('prolific_pid', pid);
+    formData.append('study_id', 'korean_exp_v1');
+    formData.append('session_id', 'sess_' + pid);
+    formData.append('video_index', 'ALL_SUMMARY_BACKUP'); 
+    formData.append('events', JSON.stringify(allData));
+    formData.append('completion_time', new Date().toISOString());
+    formData.append('bot-field', '');
+
     try {
         await fetch('/', { method: 'POST', body: formData });
-    } catch (error) {}
+        console.log("✅ Final summary uploaded.");
+    } catch (e) {
+        console.error("❌ Final summary failed.");
+    }
 }
 </script>
 </body>
